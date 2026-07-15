@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stream Aereoys - Cuentas Digitales</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        darkBg: '#09090b',
+                        darkCard: 'rgba(24, 24, 27, 0.6)',
+                        neonPurple: '#a855f7',
+                        neonBlue: '#3b82f6',
+                        neonGreen: '#22c55e'
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.1/firebase-firestore-compat.js"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="Styles/style.css">
+</head>
+<body class="bg-darkBg text-gray-100 font-sans min-h-screen selection:bg-neonPurple/30 selection:text-white">
+
+    <!-- Sticky Navbar -->
+    <nav class="fixed top-0 left-0 w-full z-40 glassmorphism transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="play" class="w-8 h-8 text-neonPurple fill-neonPurple animate-pulse"></i>
+                    <span class="text-xl font-bold bg-gradient-to-r from-neonPurple to-neonBlue bg-clip-text text-transparent">Stream Aereoys</span>
+                </div>
+                <div class="hidden md:flex space-x-8 text-sm font-medium">
+                    <a href="#inicio" class="text-gray-300 hover:text-white transition">Inicio</a>
+                    <a href="#catalogo" class="text-gray-300 hover:text-white transition">Catálogo</a>
+                    <a href="#beneficios" class="text-gray-300 hover:text-white transition">Beneficios</a>
+                    <a href="#faq" class="text-gray-300 hover:text-white transition">Preguntas</a>
+                    <a href="#testimonios" class="text-gray-300 hover:text-white transition">Opiniones</a>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div id="firebase-status" class="hidden md:flex items-center gap-2 rounded-full border border-white/10 bg-zinc-900/70 px-3 py-1 text-[10px] font-semibold text-gray-400">
+                        <span class="w-2 h-2 rounded-full bg-yellow-400"></span>
+                        Firebase: revisando...
+                    </div>
+                    <!-- Shopping Cart Button -->
+                    <button onclick="toggleCart()" class="relative p-2 text-gray-300 hover:text-white transition">
+                        <i data-lucide="shopping-cart" class="w-6 h-6"></i>
+                        <span id="cart-count" class="absolute -top-1 -right-1 bg-neonPurple text-xs text-white font-bold rounded-full w-5 h-5 flex items-center justify-center hidden">0</span>
+                    </button>
+                    <!-- Mobile Menu toggle -->
+                    <button class="md:hidden text-gray-300" onclick="toggleMobileMenu()">
+                        <i data-lucide="menu" id="menu-icon" class="w-6 h-6"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Navigation Menu -->
+        <div id="mobile-menu" class="hidden md:hidden px-4 pt-2 pb-4 space-y-2 border-t border-white/5 glassmorphism">
+            <a href="#inicio" class="block py-2 text-gray-300 hover:text-white" onclick="toggleMobileMenu()">Inicio</a>
+            <a href="#catalogo" class="block py-2 text-gray-300 hover:text-white" onclick="toggleMobileMenu()">Catálogo</a>
+            <a href="#beneficios" class="block py-2 text-gray-300 hover:text-white" onclick="toggleMobileMenu()">Beneficios</a>
+            <a href="#faq" class="block py-2 text-gray-300 hover:text-white" onclick="toggleMobileMenu()">Preguntas</a>
+            <a href="#testimonios" class="block py-2 text-gray-300 hover:text-white" onclick="toggleMobileMenu()">Opiniones</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header id="inicio" class="relative pt-32 pb-20 md:py-40 overflow-hidden flex items-center">
+        <div class="absolute -top-40 -left-40 w-96 h-96 bg-neonPurple/20 rounded-full blur-3xl"></div>
+        <div class="absolute top-1/2 right-10 w-96 h-96 bg-neonBlue/15 rounded-full blur-3xl"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+            <div class="space-y-6">
+                <span class="inline-flex items-center gap-1.5 py-1.5 px-3 rounded-full text-xs font-medium bg-neonPurple/10 text-neonPurple border border-neonPurple/20">
+                    <span class="w-1.5 h-1.5 rounded-full bg-neonPurple animate-ping"></span> Entrega Automática 24/7
+                </span>
+                <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight leading-none text-white">
+                    Las mejores cuentas premium al <span class="bg-gradient-to-r from-neonPurple via-neonBlue to-neonGreen bg-clip-text text-transparent">mejor precio</span>
+                </h1>
+                <p class="text-gray-400 text-lg max-w-xl">
+                    Disfruta de tus plataformas de streaming favoritas, suites de oficina completas y herramientas de IA avanzadas 100% garantizadas.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <a href="#catalogo" class="px-8 py-3.5 bg-gradient-to-r from-neonPurple to-neonBlue rounded-xl text-center font-bold text-white hover:opacity-90 transition shadow-lg shadow-neonPurple/20">
+                        Ver Catálogo
+                    </a>
+                    <a id="hero-wa-btn" href="https://wa.me/51900000000" target="_blank" class="px-8 py-3.5 border border-white/10 rounded-xl text-center font-bold text-white hover:bg-white/5 transition flex items-center justify-center gap-2">
+                        <i data-lucide="message-square" class="w-5 h-5 text-neonGreen"></i> Soporte por WhatsApp
+                    </a>
+                </div>
+            </div>
+            <!-- Interactive UI mockup graphic -->
+            <div class="relative flex justify-center">
+                <div class="w-80 h-80 rounded-3xl bg-gradient-to-tr from-neonPurple via-purple-900 to-neonBlue opacity-30 blur-2xl absolute"></div>
+                <div class="relative glassmorphism rounded-2xl p-6 border border-white/10 w-full max-w-sm space-y-4">
+                    <div class="flex items-center gap-3 border-b border-white/10 pb-4">
+                        <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                        <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                        <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                        <span class="text-xs text-gray-500 ml-auto font-mono">stream_status.json</span>
+                    </div>
+                    <div class="space-y-2 text-xs font-mono text-gray-300">
+                        <p class="text-neonPurple">// Catálogo Digital</p>
+                        <p><span class="text-neonBlue">"Netflix"</span>: "Activo - Ultra HD",</p>
+                        <p><span class="text-neonBlue">"Disney+"</span>: "Activo - IMAX",</p>
+                        <p><span class="text-neonBlue">"ChatGPT Plus"</span>: "GPT-4o Premium",</p>
+                        <p><span class="text-neonBlue">"Office 2026"</span>: "Licencia Permanente"</p>
+                        <p class="text-neonGreen">// Listo para activación inmediata</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Search & Filters -->
+    <section id="catalogo" class="py-12 border-t border-white/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
+                <div>
+                    <h2 class="text-3xl font-extrabold text-white">Catálogo Completo</h2>
+                    <p class="text-gray-400 mt-1">Busca y filtra tus licencias digitales al instante</p>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
+                    <!-- Live Search Bar -->
+                    <div class="relative w-full sm:w-72">
+                        <input type="text" id="search-input" placeholder="¿Qué estás buscando?" class="w-full bg-zinc-900/80 border border-white/10 rounded-xl py-2.5 pl-10 pr-4 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-neonPurple/60 transition">
+                        <i data-lucide="search" class="w-5 h-5 text-gray-500 absolute left-3 top-2.5"></i>
+                    </div>
+                    <!-- Dynamic Dropdown Category Filter -->
+                    <select id="category-filter" class="bg-zinc-900/80 border border-white/10 rounded-xl py-2.5 px-4 text-sm text-white focus:outline-none focus:border-neonPurple/60 transition">
+                        <!-- Categorías cargadas dinámicamente -->
+                    </select>
+                </div>
+            </div>
+
+            <!-- Dynamic Product Grid -->
+            <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <!-- Products loaded dynamically by app.js -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Benefits Section -->
+    <section id="beneficios" class="py-20 border-t border-white/5 bg-zinc-950/40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <h2 class="text-3xl font-extrabold text-white">Beneficios del Servicio</h2>
+                <p class="text-gray-400 mt-2">Seguridad y velocidad en cada una de tus licencias</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="glassmorphism p-8 rounded-2xl space-y-4 hover:border-neonPurple/30 transition duration-300">
+                    <div class="w-12 h-12 rounded-xl bg-neonPurple/10 flex items-center justify-center text-neonPurple">
+                        <i data-lucide="zap" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white">Entrega en Minutos</h3>
+                    <p class="text-gray-400 text-sm">Nuestro equipo valida tu comprobante de pago de inmediato para enviarte tus credenciales sin demora.</p>
+                </div>
+                <div class="glassmorphism p-8 rounded-2xl space-y-4 hover:border-neonBlue/30 transition duration-300">
+                    <div class="w-12 h-12 rounded-xl bg-neonBlue/10 flex items-center justify-center text-neonBlue">
+                        <i data-lucide="shield-check" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white">Garantía Real</h3>
+                    <p class="text-gray-400 text-sm">Soporte técnico dedicado las 24 horas para resolver caídas o renovaciones de cuentas sin complicaciones.</p>
+                </div>
+                <div class="glassmorphism p-8 rounded-2xl space-y-4 hover:border-neonGreen/30 transition duration-300">
+                    <div class="w-12 h-12 rounded-xl bg-neonGreen/10 flex items-center justify-center text-neonGreen">
+                        <i data-lucide="credit-card" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white">Pagos Locales</h3>
+                    <p class="text-gray-400 text-sm">Transferencias rápidas por Yape, Plin, BCP y billeteras digitales líderes para tu comodidad.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Accordions -->
+    <section id="faq" class="py-20 border-t border-white/5">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6">
+            <h2 class="text-3xl font-extrabold text-white text-center mb-12">Preguntas Frecuentes</h2>
+            <div class="space-y-4">
+                <div class="glassmorphism rounded-xl overflow-hidden faq-item">
+                    <button class="w-full text-left p-5 font-semibold text-white flex justify-between items-center focus:outline-none">
+                        <span>¿Cómo recibo mi cuenta o licencia?</span>
+                        <i data-lucide="chevron-down" class="w-5 h-5 transition-transform duration-300"></i>
+                    </button>
+                    <div class="faq-content px-5 pb-5 text-gray-400 text-sm hidden">
+                        Al confirmar tu pago por WhatsApp, te proporcionamos las credenciales directamente en el chat junto con una guía rápida de acceso y recomendaciones de uso seguro.
+                    </div>
+                </div>
+                <div class="glassmorphism rounded-xl overflow-hidden faq-item">
+                    <button class="w-full text-left p-5 font-semibold text-white flex justify-between items-center focus:outline-none">
+                        <span>¿Qué pasa si mi cuenta experimenta caídas?</span>
+                        <i data-lucide="chevron-down" class="w-5 h-5 transition-transform duration-300"></i>
+                    </button>
+                    <div class="faq-content px-5 pb-5 text-gray-400 text-sm hidden">
+                        Todas nuestras cuentas disponen de una garantía que cubre el tiempo completo de tu suscripción. Si hay fallas, la restablecemos o reemplazamos de inmediato.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section id="testimonios" class="py-20 border-t border-white/5 bg-zinc-950/40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-3xl font-extrabold text-white text-center mb-12">Opiniones de Clientes</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="glassmorphism p-6 rounded-2xl">
+                    <div class="flex items-center gap-1 text-yellow-500 mb-4">
+                        <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                        <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                        <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                        <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                        <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                    </div>
+                    <p class="text-gray-300 text-sm italic">"Compré la suscripción de ChatGPT Plus y en menos de 10 minutos ya la tenía activa. Gran atención y muy amables."</p>
+                    <p class="text-white text-xs font-bold mt-4">— Alejandro M.</p>
+                </div>
+                <div class="glassmorphism p-6 rounded-2xl">
+                    <div class="flex items-center gap-1 text-yellow-500 mb-4">
+                        <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                        <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                        <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                        <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                        <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                    </div>
+                    <p class="text-gray-300 text-sm italic">"Ya tengo más de 6 meses adquiriendo mis licencias familiares aquí y no he tenido un solo problema. Recomiendo totalmente."</p>
+                    <p class="text-white text-xs font-bold mt-4">— Camila S.</p>
+                </div>
+                <div class="glassmorphism p-6 rounded-2xl">
+                    <div class="flex items-center gap-1 text-yellow-500 mb-4">
+                        <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                        <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                        <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                        <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                        <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                    </div>
+                    <p class="text-gray-300 text-sm italic">"Excelente soporte. Mi cuenta de Max tuvo un inconveniente en el inicio de sesión, me comuniqué por WhatsApp y me ayudaron al instante."</p>
+                    <p class="text-white text-xs font-bold mt-4">— Mateo R.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-12 border-t border-white/5 glassmorphism">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="flex items-center gap-2">
+                <i data-lucide="play" class="w-6 h-6 text-neonPurple fill-neonPurple"></i>
+                <span class="text-lg font-bold bg-gradient-to-r from-neonPurple to-neonBlue bg-clip-text text-transparent">StreamPremium</span>
+            </div>
+            <p class="text-gray-500 text-xs">&copy; 2026 StreamPremium. Todos los derechos reservados.</p>
+            <div class="flex gap-4">
+                <a href="#" class="text-gray-400 hover:text-white transition"><i data-lucide="instagram" class="w-5 h-5"></i></a>
+                <a id="footer-wa-icon" href="https://wa.me/51900000000" target="_blank" class="text-gray-400 hover:text-white transition"><i data-lucide="message-square" class="w-5 h-5"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Shopping Cart Sidebar -->
+    <div id="cart-sidebar" class="fixed top-0 right-0 h-full w-full max-w-md bg-zinc-950/95 border-l border-white/10 z-50 transform translate-x-full transition-transform duration-300 p-6 flex flex-col justify-between hidden">
+        <div>
+            <div class="flex items-center justify-between border-b border-white/10 pb-4 mb-4">
+                <h3 class="text-xl font-bold text-white flex items-center gap-2">
+                    <i data-lucide="shopping-cart" class="w-5 h-5 text-neonPurple"></i> Carrito de Compras
+                </h3>
+                <button onclick="toggleCart()" class="text-gray-400 hover:text-white"><i data-lucide="x" class="w-6 h-6"></i></button>
+            </div>
+            <div id="cart-items" class="space-y-4 overflow-y-auto max-h-[60vh]">
+                <!-- Cart items will render dynamically -->
+            </div>
+        </div>
+        <div class="border-t border-white/10 pt-4">
+            <div class="flex justify-between items-center text-lg font-bold text-white mb-6">
+                <span>Total:</span>
+                <span id="cart-total">S/. 0.00</span>
+            </div>
+            <button onclick="clearCart()" class="w-full mb-3 py-2.5 border border-white/10 rounded-xl text-sm font-semibold text-gray-300 hover:text-white hover:bg-white/5 transition">
+                Vaciar carrito
+            </button>
+            <button onclick="sendOrder()" class="w-full py-3.5 bg-gradient-to-r from-neonPurple to-neonBlue rounded-xl font-bold text-white flex items-center justify-center gap-2 hover:opacity-90 transition">
+                <i data-lucide="send" class="w-5 h-5"></i> Enviar Pedido por WhatsApp
+            </button>
+        </div>
+    </div>
+
+    <!-- Admin Panel Modal -->
+    <div id="admin-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+        <div class="glassmorphism w-full max-w-4xl rounded-2xl overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
+            <div class="p-6 border-b border-white/10 flex justify-between items-center">
+                <h3 class="text-xl font-bold text-white flex items-center gap-2">
+                    <i data-lucide="sliders" class="w-5 h-5 text-neonPurple"></i> Panel de Administración Local
+                </h3>
+                <button onclick="toggleAdminPanel()" class="text-gray-400 hover:text-white"><i data-lucide="x" class="w-6 h-6"></i></button>
+            </div>
+            <div class="flex-1 overflow-y-auto p-6 space-y-6">
+                
+                <!-- Double column configurations (WA Number & Categories Management) -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Config WhatsApp sales phone -->
+                    <div class="glassmorphism p-4 rounded-xl space-y-3">
+                        <h4 class="text-sm font-semibold text-neonPurple flex items-center gap-1.5">
+                            <i data-lucide="phone" class="w-4 h-4"></i> Configuración de Envío
+                        </h4>
+                        <div>
+                            <label class="block text-xs text-gray-400 mb-1">Número de WhatsApp Destinatario (con código de país, ej: 51900000000)</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="admin-whatsapp" class="bg-zinc-900 border border-white/10 rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none w-full">
+                                <button onclick="saveWhatsAppNumber()" class="px-4 py-1.5 bg-neonPurple rounded-lg text-xs font-bold hover:bg-neonPurple/80 transition">Guardar</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Categories Manager -->
+                    <div class="glassmorphism p-4 rounded-xl space-y-3">
+                        <h4 class="text-sm font-semibold text-neonPurple flex items-center gap-1.5">
+                            <i data-lucide="folder-plus" class="w-4 h-4"></i> Gestionar Categorías
+                        </h4>
+                        <div>
+                            <label class="block text-xs text-gray-400 mb-1">Crear Nueva Categoría</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="admin-new-category" placeholder="Ej: Gaming" class="bg-zinc-900 border border-white/10 rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none w-full">
+                                <button onclick="addCategory()" class="px-4 py-1.5 bg-neonPurple rounded-lg text-xs font-bold hover:bg-neonPurple/80 transition">Agregar</button>
+                            </div>
+                        </div>
+                        <div class="pt-2">
+                            <label class="block text-xs text-gray-400 mb-1">Categorías Registradas</label>
+                            <div id="admin-category-tags" class="flex flex-wrap gap-2 max-h-24 overflow-y-auto">
+                                <!-- Loaded dynamically as tags -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Form -->
+                <div class="glassmorphism p-4 rounded-xl space-y-3">
+                    <h4 class="text-sm font-semibold text-neonBlue" id="form-title">Crear Nuevo Producto</h4>
+                    <form id="product-form" onsubmit="saveProduct(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <input type="hidden" id="edit-product-id">
+                        <div>
+                            <label class="block text-xs text-gray-400 mb-1">Nombre del Producto</label>
+                            <input type="text" id="form-name" required class="w-full bg-zinc-900 border border-white/10 rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-gray-400 mb-1">Categoría</label>
+                            <select id="form-category" class="w-full bg-zinc-900 border border-white/10 rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none">
+                                <!-- Loaded dynamically based on registered categories -->
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs text-gray-400 mb-1">Precio (S/.)</label>
+                            <input type="number" step="0.1" id="form-price" required class="w-full bg-zinc-900 border border-white/10 rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-gray-400 mb-1">Duración (ej: 1 Mes, Vitalicio)</label>
+                            <input type="text" id="form-duration" required placeholder="1 Mes" class="w-full bg-zinc-900 border border-white/10 rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none">
+                        </div>
+
+                        <!-- Flexible Image Handlers -->
+                        <div class="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs text-gray-400 mb-1 flex items-center gap-1.5">
+                                    <i data-lucide="upload" class="w-4 h-4 text-neonBlue"></i> Subir Imagen Local (PNG, JPG)
+                                </label>
+                                <input type="file" id="form-file" accept="image/*" class="w-full bg-zinc-900 border border-white/10 rounded-lg px-3 py-1 text-sm text-white focus:outline-none file:mr-4 file:py-1 file:px-2 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-neonPurple/20 file:text-neonPurple hover:file:bg-neonPurple/30">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-gray-400 mb-1 flex items-center gap-1.5">
+                                    <i data-lucide="link" class="w-4 h-4 text-neonBlue"></i> O usar URL de Imagen Remota
+                                </label>
+                                <input type="text" id="form-image" placeholder="https://images.unsplash.com/..." class="w-full bg-zinc-900 border border-white/10 rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none">
+                            </div>
+                        </div>
+                        <!-- Preview Box -->
+                        <div class="md:col-span-2 hidden" id="preview-container">
+                            <label class="block text-xs text-gray-400 mb-1">Previsualización de Imagen</label>
+                            <img id="form-image-preview" src="#" alt="Vista previa" class="w-24 h-24 object-cover rounded-xl border border-white/15">
+                        </div>
+
+                        <div class="md:col-span-2">
+                            <label class="block text-xs text-gray-400 mb-1">Descripción Breve</label>
+                            <input type="text" id="form-description" required class="w-full bg-zinc-900 border border-white/10 rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none">
+                        </div>
+                        <div class="md:col-span-2 flex justify-end gap-2">
+                            <button type="button" onclick="resetForm()" class="px-4 py-2 border border-white/15 rounded-lg text-xs font-semibold text-gray-400 hover:text-white transition">Cancelar</button>
+                            <button type="submit" class="px-4 py-2 bg-gradient-to-r from-neonPurple to-neonBlue rounded-lg text-xs font-bold text-white hover:opacity-90 transition">Guardar Producto</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Product Inventory Table -->
+                <div class="space-y-3">
+                    <h4 class="text-sm font-semibold text-white">Inventario de Productos</h4>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs border-collapse">
+                            <thead>
+                                <tr class="border-b border-white/10 text-gray-400">
+                                    <th class="py-2">Nombre</th>
+                                    <th class="py-2">Categoría</th>
+                                    <th class="py-2">Precio</th>
+                                    <th class="py-2">Duración</th>
+                                    <th class="py-2 text-right">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-product-rows" class="divide-y divide-white/5">
+                                <!-- Table rows loaded dynamically by app.js -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Custom App Logic Connection -->
+    <script src="app.js"></script>
+
+    <script type="module">
+  // Import the functions you need from the SDKs you need
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-analytics.js";
+  // TODO: Add SDKs for Firebase products that you want to use
+  // https://firebase.google.com/docs/web/setup#available-libraries
+
+  // Your web app's Firebase configuration
+  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+  const firebaseConfig = {
+    apiKey: "AIzaSyAU4Ai6nZhuztxiUOfOdbxRWvWjfT4fcEc",
+    authDomain: "stream-aereoys.firebaseapp.com",
+    projectId: "stream-aereoys",
+    storageBucket: "stream-aereoys.firebasestorage.app",
+    messagingSenderId: "475856403284",
+    appId: "1:475856403284:web:dcd45ed4d3d94de41426c1",
+    measurementId: "G-K4X6DYTWCM"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const analytics = getAnalytics(app);
+</script>
+
+</body>
+</html>

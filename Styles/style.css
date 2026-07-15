@@ -1,0 +1,54 @@
+/* Estilos visuales personalizados para el efecto Glassmorphism UI */
+
+.glassmorphism {
+    background: rgba(18, 18, 22, 0.65);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Efecto de borde brillante Neón personalizado */
+.neon-glow {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.neon-glow:hover {
+    box-shadow: 0 0 25px rgba(168, 85, 247, 0.25);
+    border-color: rgba(168, 85, 247, 0.5);
+    transform: translateY(-2px);
+}
+
+/* Personalización moderna de barras de desplazamiento */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #09090b;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #27272a;
+    border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #3f3f46;
+}
+
+/* Animación y transición fluida para imágenes */
+img {
+    transition: transform 0.5s ease;
+}
+
+.neon-glow:hover img {
+    transform: scale(1.04);
+}
+
+#toast-container {
+    pointer-events: none;
+}
+
+#toast-container > div {
+    max-width: 320px;
+}
